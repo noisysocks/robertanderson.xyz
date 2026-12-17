@@ -6,9 +6,29 @@
  */
 
 /**
- * Similar to the standard date type, but each section after the year is optional. e.g. 2014-06-29 or 2023-04
+ * Similar to the standard date type, but each section after the year is optional. e.g. 2014-06-29 or 2023-04. Every date is optional; omit endDate for a current position or ongoing entry (#309).
  */
 export type Iso8601 = string;
+/**
+ * A skill used in this entry (#313): the name or id of a skill in the top-level skills list, or a skill object shaped like one, e.g. { "name": "Backend", "keywords": ["Go"] }
+ */
+export type SkillReference =
+  | string
+  | {
+      /**
+       * e.g. Backend
+       */
+      name?: string;
+      /**
+       * e.g. Master
+       */
+      level?: string;
+      /**
+       * Items: e.g. Go
+       */
+      keywords?: string[];
+      [k: string]: unknown;
+    };
 
 export interface ResumeSchema {
   /**
@@ -38,28 +58,10 @@ export interface ResumeSchema {
      */
     url?: string;
     /**
-     * Write a short 2-3 sentence biography about yourself
+     * Write a short 2-3 sentence biography about yourself. Inline Markdown allowed: **strong**, *emphasis*, `code` and [links](https://example.com); no headings, lists or tables (#600)
      */
     summary?: string;
-    location?: {
-      /**
-       * To add multiple address lines, use
-       * . For example, 1234 Glücklichkeit Straße
-       * Hinterhaus 5. Etage li.
-       */
-      address?: string;
-      postalCode?: string;
-      city?: string;
-      /**
-       * code as per ISO-3166-1 ALPHA-2, e.g. US, AU, IN
-       */
-      countryCode?: string;
-      /**
-       * The general region where you live. Can be a US state, or a province, for instance.
-       */
-      region?: string;
-      [k: string]: unknown;
-    };
+    location?: Location;
     /**
      * Specify any number of social networks that you participate in
      */
@@ -78,17 +80,19 @@ export interface ResumeSchema {
       url?: string;
       [k: string]: unknown;
     }[];
+    custom?: Custom;
     [k: string]: unknown;
   };
+  /**
+   * Forward-looking career goal, e.g. 'Seeking a senior backend role in climate tech'. Distinct from basics.summary, which describes background (#317)
+   */
+  objective?: string;
   work?: {
     /**
      * e.g. Facebook
      */
     name?: string;
-    /**
-     * e.g. Menlo Park, CA
-     */
-    location?: string;
+    location?: string | Location;
     /**
      * e.g. Social Media Company
      */
@@ -98,19 +102,36 @@ export interface ResumeSchema {
      */
     position?: string;
     /**
+     * How the role was held. Free text; recommended values: 'full-time', 'part-time', 'contract', 'freelance', 'internship', 'temporary'. Combine them as needed, e.g. 'part-time contract'. Describes past roles, not what you are looking for (#599). A career break is a work entry with type 'career-break', its dates and an optional summary, and no name (#589)
+     */
+    type?: string;
+    /**
      * e.g. http://facebook.example.com
      */
     url?: string;
     startDate?: Iso8601;
     endDate?: Iso8601;
     /**
-     * Give an overview of your responsibilities at the company
+     * Give an overview of your responsibilities at the company. Inline Markdown allowed: **strong**, *emphasis*, `code` and [links](https://example.com); no headings, lists or tables (#600)
      */
     summary?: string;
     /**
-     * Specify multiple accomplishments
+     * Specify multiple accomplishments. Inline Markdown allowed: **strong**, *emphasis*, `code` and [links](https://example.com); no headings, lists or tables (#600)
+     *
+     * Items: e.g. Increased profits by 20% from 2011-2012 through viral advertising
      */
     highlights?: string[];
+    /**
+     * Skills, tools or technologies used in this role (#293)
+     *
+     * Items: e.g. React
+     */
+    keywords?: string[];
+    /**
+     * Skills used in this role, naming or repeating entries of the top-level skills list, so a skill can point to where it was used (#313)
+     */
+    skills?: SkillReference[];
+    custom?: Custom;
     [k: string]: unknown;
   }[];
   volunteer?: {
@@ -118,6 +139,7 @@ export interface ResumeSchema {
      * e.g. Facebook
      */
     organization?: string;
+    location?: string | Location;
     /**
      * e.g. Software Engineer
      */
@@ -129,13 +151,20 @@ export interface ResumeSchema {
     startDate?: Iso8601;
     endDate?: Iso8601;
     /**
-     * Give an overview of your responsibilities at the company
+     * Give an overview of your responsibilities at the company. Inline Markdown allowed: **strong**, *emphasis*, `code` and [links](https://example.com); no headings, lists or tables (#600)
      */
     summary?: string;
     /**
      * Specify accomplishments and achievements
+     *
+     * Items: e.g. Increased profits by 20% from 2011-2012 through viral advertising
      */
     highlights?: string[];
+    /**
+     * Skills used in this role, naming or repeating entries of the top-level skills list, so a skill can point to where it was used (#313)
+     */
+    skills?: SkillReference[];
+    custom?: Custom;
     [k: string]: unknown;
   }[];
   education?: {
@@ -143,6 +172,7 @@ export interface ResumeSchema {
      * e.g. Massachusetts Institute of Technology
      */
     institution?: string;
+    location?: string | Location;
     /**
      * e.g. http://facebook.example.com
      */
@@ -163,8 +193,19 @@ export interface ResumeSchema {
     score?: string;
     /**
      * List notable courses/subjects
+     *
+     * Items: e.g. H1302 - Introduction to American history
      */
     courses?: string[];
+    /**
+     * Thesis topic, honours, notable projects or other context (#292). Inline Markdown allowed: **strong**, *emphasis*, `code` and [links](https://example.com); no headings, lists or tables (#600)
+     */
+    summary?: string;
+    /**
+     * Skills used in this course of study, naming or repeating entries of the top-level skills list, so a skill can point to where it was used (#313)
+     */
+    skills?: SkillReference[];
+    custom?: Custom;
     [k: string]: unknown;
   }[];
   /**
@@ -181,9 +222,10 @@ export interface ResumeSchema {
      */
     awarder?: string;
     /**
-     * e.g. Received for my work with Quantum Physics
+     * e.g. Received for my work with Quantum Physics. Inline Markdown allowed: **strong**, *emphasis*, `code` and [links](https://example.com); no headings, lists or tables (#600)
      */
     summary?: string;
+    custom?: Custom;
     [k: string]: unknown;
   }[];
   /**
@@ -200,9 +242,19 @@ export interface ResumeSchema {
      */
     url?: string;
     /**
+     * Credential or licence number used to verify the certificate, e.g. a licence number or a certification ID (#590)
+     */
+    credentialId?: string;
+    /**
      * e.g. CNCF
      */
     issuer?: string;
+    expiryDate?: Iso8601;
+    /**
+     * What the certificate covers (#590). Inline Markdown allowed: **strong**, *emphasis*, `code` and [links](https://example.com); no headings, lists or tables (#600)
+     */
+    summary?: string;
+    custom?: Custom;
     [k: string]: unknown;
   }[];
   /**
@@ -214,18 +266,57 @@ export interface ResumeSchema {
      */
     name?: string;
     /**
-     * e.g. IEEE, Computer Magazine
+     * Authors in published order, including the resume owner. e.g. ['Richard Hendriks', 'Bertram Gilfoyle']
+     */
+    authors?: string[];
+    /**
+     * e.g. IEEE, Computer Magazine. For talks, the event name
      */
     publisher?: string;
     releaseDate?: Iso8601;
+    /**
+     * e.g. 12
+     */
+    volume?: string;
+    /**
+     * e.g. 3
+     */
+    issue?: string;
+    /**
+     * e.g. 45-67
+     */
+    pages?: string;
+    /**
+     * Persistent identifiers keyed by scheme, e.g. doi, isbn, arxiv, pmid
+     */
+    identifiers?: {
+      /**
+       * e.g. 10.1000/182
+       */
+      doi?: string;
+      /**
+       * e.g. 978-3-7502-4718-5
+       */
+      isbn?: string;
+      /**
+       * e.g. 2101.00001
+       */
+      arxiv?: string;
+      [k: string]: string | undefined;
+    };
     /**
      * e.g. http://www.computer.org.example.com/csdl/mags/co/1996/10/rx069-abs.html
      */
     url?: string;
     /**
-     * Short summary of publication. e.g. Discussion of the World Wide Web, HTTP, HTML.
+     * Short summary of publication. e.g. Discussion of the World Wide Web, HTTP, HTML. Inline Markdown allowed: **strong**, *emphasis*, `code` and [links](https://example.com); no headings, lists or tables (#600)
      */
     summary?: string;
+    /**
+     * e.g. 'article', 'book', 'patent', 'thesis', 'talk' (#295)
+     */
+    type?: string;
+    custom?: Custom;
     [k: string]: unknown;
   }[];
   /**
@@ -237,13 +328,20 @@ export interface ResumeSchema {
      */
     name?: string;
     /**
+     * A short, stable identifier that entries' skills lists can use instead of the name, e.g. 'typescript' (#313)
+     */
+    id?: string;
+    /**
      * e.g. Master
      */
     level?: string;
     /**
      * List some keywords pertaining to this skill
+     *
+     * Items: e.g. HTML
      */
     keywords?: string[];
+    custom?: Custom;
     [k: string]: unknown;
   }[];
   /**
@@ -258,6 +356,21 @@ export interface ResumeSchema {
      * e.g. Fluent, Beginner
      */
     fluency?: string;
+    /**
+     * Where the language sits on a published proficiency scale, for tools; fluency stays the label people read (#315). e.g. { "framework": "CEFR", "level": "C1" }
+     */
+    scale?: {
+      /**
+       * The scale, free text: 'CEFR', 'ILR', 'ACTFL', 'JLPT', 'HSK', …
+       */
+      framework?: string;
+      /**
+       * The level on that scale as it writes it, e.g. 'C1', '3+', 'Advanced Mid', 'N2'
+       */
+      level?: string;
+      [k: string]: unknown;
+    };
+    custom?: Custom;
     [k: string]: unknown;
   }[];
   interests?: {
@@ -265,7 +378,11 @@ export interface ResumeSchema {
      * e.g. Philosophy
      */
     name?: string;
+    /**
+     * Items: e.g. Friedrich Nietzsche
+     */
     keywords?: string[];
+    custom?: Custom;
     [k: string]: unknown;
   }[];
   /**
@@ -280,6 +397,20 @@ export interface ResumeSchema {
      * e.g. Joe blogs was a great employee, who turned up to work at least once a week. He exceeded my expectations when it came to doing nothing.
      */
     reference?: string;
+    /**
+     * How the referee knows you. e.g. Manager, Peer, Client, Thesis advisor
+     */
+    relationship?: string;
+    /**
+     * Where you worked together. e.g. Pied Piper
+     */
+    organization?: string;
+    date?: Iso8601;
+    /**
+     * Show 'available on request' rather than publishing the reference. Contact details are deliberately not part of the schema
+     */
+    availableOnRequest?: boolean;
+    custom?: Custom;
     [k: string]: unknown;
   }[];
   /**
@@ -291,15 +422,23 @@ export interface ResumeSchema {
      */
     name?: string;
     /**
-     * Short summary of project. e.g. Collated works of 2017.
+     * Short summary of the project, consistent with summary in other sections (#296). e.g. Collated works of 2017. Inline Markdown allowed: **strong**, *emphasis*, `code` and [links](https://example.com); no headings, lists or tables (#600)
+     */
+    summary?: string;
+    /**
+     * Deprecated alias of summary, kept for compatibility; when both are set, summary wins (#296). e.g. Collated works of 2017. Inline Markdown allowed: **strong**, *emphasis*, `code` and [links](https://example.com); no headings, lists or tables (#600)
      */
     description?: string;
     /**
-     * Specify multiple features
+     * Specify multiple features. Inline Markdown allowed: **strong**, *emphasis*, `code` and [links](https://example.com); no headings, lists or tables (#600)
+     *
+     * Items: e.g. Directs you close but not quite there
      */
     highlights?: string[];
     /**
      * Specify special elements involved
+     *
+     * Items: e.g. AngularJS
      */
     keywords?: string[];
     startDate?: Iso8601;
@@ -310,6 +449,8 @@ export interface ResumeSchema {
     url?: string;
     /**
      * Specify your role on this project or in company
+     *
+     * Items: e.g. Team Lead, Speaker, Writer
      */
     roles?: string[];
     /**
@@ -320,6 +461,11 @@ export interface ResumeSchema {
      *  e.g. 'volunteering', 'presentation', 'talk', 'application', 'conference'
      */
     type?: string;
+    /**
+     * Skills used in this project, naming or repeating entries of the top-level skills list, so a skill can point to where it was used (#313)
+     */
+    skills?: SkillReference[];
+    custom?: Custom;
     [k: string]: unknown;
   }[];
   /**
@@ -338,7 +484,57 @@ export interface ResumeSchema {
      * Using ISO 8601 with YYYY-MM-DDThh:mm:ss
      */
     lastModified?: string;
+    /**
+     * The language this resume is written in, as a BCP 47 tag, e.g. en, pt-BR. One document per language (#288)
+     */
+    language?: string;
+    /**
+     * The same resume in other languages, one document each (#288)
+     */
+    translations?: {
+      /**
+       * BCP 47 tag of that document, e.g. fr
+       */
+      language?: string;
+      /**
+       * URL (as per RFC 3986) of that document
+       */
+      url?: string;
+      [k: string]: unknown;
+    }[];
     [k: string]: unknown;
   };
+  custom?: Custom;
+  [k: string]: unknown;
+}
+export interface Location {
+  /**
+   * To add multiple address lines, use
+   * . For example, 1234 Glücklichkeit Straße
+   * Hinterhaus 5. Etage li.
+   */
+  address?: string;
+  /**
+   * e.g. 12345
+   */
+  postalCode?: string;
+  /**
+   * e.g. Teststadt
+   */
+  city?: string;
+  /**
+   * code as per ISO-3166-1 ALPHA-2, e.g. US, AU, IN
+   */
+  countryCode?: string;
+  /**
+   * The general region where you live. Can be a US state, or a province, for instance.
+   */
+  region?: string;
+  [k: string]: unknown;
+}
+/**
+ * Tool- or author-specific data that has no standard field yet (#316). Keys are free-form; namespace them by tool (e.g. "myTool": { ... }) to avoid collisions. Themes are not expected to render it, and tools should preserve it unchanged when reading and writing resumes.
+ */
+export interface Custom {
   [k: string]: unknown;
 }

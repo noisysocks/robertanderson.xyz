@@ -57,18 +57,26 @@ function Experience({ work }: { work: ResumeSchema["work"] }) {
             <p>
               {job.startDate}&ndash;{job.endDate}
               <DotSeparator />
-              {job.location}
+              {typeof job.location === "string"
+                ? job.location
+                : [
+                    job.location?.city,
+                    job.location?.region,
+                    job.location?.countryCode,
+                  ]
+                    .filter(Boolean)
+                    .join(", ")}
             </p>
           </header>
-          <Markdown className="[&_a]:text-primary [&_a]:underline [&_p]:my-4">
-            {job.description}
-          </Markdown>
+          <div className="[&_a]:text-primary [&_a]:underline [&_p]:my-4">
+            <Markdown>{job.description}</Markdown>
+          </div>
           <ul className="my-4 pl-4">
             {job.highlights?.map((highlight, i) => (
               <li key={i} className="list-middot">
-                <Markdown className="[&_li]:list-middot [&_a]:text-primary [&_a]:underline [&_ul]:pl-4">
-                  {highlight}
-                </Markdown>
+                <div className="[&_li]:list-middot [&_a]:text-primary [&_a]:underline [&_ul]:pl-4">
+                  <Markdown>{highlight}</Markdown>
+                </div>
               </li>
             ))}
           </ul>

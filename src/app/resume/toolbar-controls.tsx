@@ -7,26 +7,15 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { ChevronLeft, MessageCircle, Printer } from "lucide-react";
-import { useInterface } from "./interface";
+import { Printer } from "lucide-react";
 
 export function ToolbarControls() {
-  const { isSidebarOpen, toggleSidebar } = useInterface();
   return (
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>
-          <Button variant="outline" size="icon" onClick={toggleSidebar}>
-            {isSidebarOpen ? <ChevronLeft /> : <MessageCircle />}
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent>
-          <p>{isSidebarOpen ? "Close chat" : "Open chat"}</p>
-        </TooltipContent>
-      </Tooltip>
-      <Tooltip>
-        <TooltipTrigger asChild>
           <Button
+            aria-label="Print"
             className="ml-auto"
             variant="outline"
             size="icon"
